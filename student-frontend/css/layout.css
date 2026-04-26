@@ -1,0 +1,76 @@
+/* ── Header ─────────────────────────────────────────────────────────────────── */
+.header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 0 2rem;
+  height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+.logo {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.45rem; color: var(--text);
+  display: flex; align-items: center; gap: .5rem;
+}
+.logo .dot { color: var(--accent); }
+.header-right { display: flex; align-items: center; gap: .8rem; }
+.header-subtitle { font-size: .78rem; color: var(--muted); font-style: italic; }
+
+/* Approved button */
+.btn-approved-header {
+  display: flex; align-items: center; gap: .45rem;
+  background: var(--success); color: #0a1f14;
+  border: none; border-radius: 50px;
+  padding: .45rem 1.1rem;
+  font-family: inherit; font-size: .85rem; font-weight: 700;
+  cursor: pointer; transition: background .18s, transform .12s; position: relative;
+}
+.btn-approved-header:hover { background: #3da870; transform: translateY(-1px); }
+.approved-badge {
+  background: #fff; color: #0a1f14; border-radius: 50%;
+  width: 18px; height: 18px; font-size: .7rem; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* ── Page wrapper ───────────────────────────────────────────────────────────── */
+.page { max-width: 900px; margin: 0 auto; padding: 2.5rem 1.5rem; }
+
+/* ── Hero ───────────────────────────────────────────────────────────────────── */
+.hero { text-align: center; padding: 3rem 1rem 2.5rem; }
+.hero-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.15; margin-bottom: 1rem;
+}
+.hero-title em { color: var(--accent); font-style: italic; }
+.hero-sub { color: var(--muted); font-size: 1rem; max-width: 480px; margin: 0 auto; line-height: 1.6; }
+
+/* ── Search ─────────────────────────────────────────────────────────────────── */
+.search-wrap { max-width: 480px; margin: 2rem auto; position: relative; }
+.search-wrap input {
+  width: 100%; background: var(--surface); border: 1.5px solid var(--border);
+  border-radius: 50px; padding: .75rem 1.2rem .75rem 3rem;
+  font-family: inherit; font-size: .95rem; color: var(--text); transition: border-color .2s;
+}
+.search-wrap input:focus { outline: none; border-color: var(--accent); }
+.search-wrap input::placeholder { color: var(--muted); }
+.search-icon {
+  position: absolute; left: 1.1rem; top: 50%;
+  transform: translateY(-50%); color: var(--muted); font-size: 1rem; pointer-events: none;
+}
+
+/* ── Books header ───────────────────────────────────────────────────────────── */
+.books-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 1.2rem; padding: 0 .25rem;
+}
+.books-count { font-size: .82rem; color: var(--muted); font-style: italic; }
+
+/* ── Responsive ─────────────────────────────────────────────────────────────── */
+@media (max-width: 560px) {
+  .header { padding: 0 1rem; }
+  .page   { padding: 1.5rem 1rem; }
+}

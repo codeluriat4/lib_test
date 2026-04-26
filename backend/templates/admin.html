@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Library Admin — Control Panel</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink:     #1a1814;
+    --paper:   #f5f0e8;
+    --cream:   #ede8da;
+    --accent:  #b85c2a;
+    --accent2: #2a6b4a;
+    --muted:   #7a7368;
+    --border:  #d4cfc4;
+    --white:   #ffffff;
+    --danger:  #c0392b;
+    --success-bg: #eaf7f0;
+    --success-border: #27ae60;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  .header {
+    background: var(--ink);
+    color: var(--paper);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,.3);
+  }
+  .header-logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.4rem;
+    letter-spacing: .02em;
+  }
+  .header-logo span { color: #d4894a; }
+  .header-badge {
+    background: var(--accent);
+    color: #fff;
+    font-size: .7rem;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    padding: .25rem .65rem;
+    border-radius: 2rem;
+  }
+
+  /* ── Layout ── */
+  .container { max-width: 1200px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+  .alert {
+    background: var(--success-bg);
+    border: 1px solid var(--success-border);
+    color: #1a5c38;
+    padding: .85rem 1.2rem;
+    border-radius: 8px;
+    margin-bottom: 1.5rem;
+    font-size: .9rem;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+  }
+  .alert::before { content: '✓'; font-weight: 700; font-size: 1rem; }
+
+  /* ── Section headings ── */
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.6rem;
+    color: var(--ink);
+    margin-bottom: 1.2rem;
+    padding-bottom: .5rem;
+    border-bottom: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+  }
+  .section-title .icon { font-size: 1.2rem; }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 1px 6px rgba(0,0,0,.05);
+  }
+
+  /* ── Forms ── */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+  }
+  .form-group { display: flex; flex-direction: column; gap: .4rem; }
+  .form-group label {
+    font-size: .78rem;
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .form-group input,
+  .form-group input[type="file"] {
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    padding: .6rem .85rem;
+    font-family: inherit;
+    font-size: .9rem;
+    background: var(--paper);
+    color: var(--ink);
+    transition: border-color .2s;
+    width: 100%;
+  }
+  .form-group input:focus { outline: none; border-color: var(--accent); }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: .4rem;
+    padding: .6rem 1.2rem;
+    border: none;
+    border-radius: 7px;
+    font-family: inherit;
+    font-size: .88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .18s;
+    text-decoration: none;
+  }
+  .btn-primary   { background: var(--accent); color: #fff; }
+  .btn-primary:hover   { background: #9e4e24; }
+  .btn-success   { background: var(--accent2); color: #fff; }
+  .btn-success:hover   { background: #1f5538; }
+  .btn-danger    { background: var(--danger); color: #fff; }
+  .btn-danger:hover    { background: #a93226; }
+  .btn-outline   { background: transparent; color: var(--ink); border: 1.5px solid var(--border); }
+  .btn-outline:hover   { border-color: var(--accent); color: var(--accent); }
+  .btn-sm { padding: .35rem .75rem; font-size: .8rem; }
+
+  .form-actions { margin-top: 1.2rem; }
+
+  /* ── Table ── */
+  .table-wrap { overflow-x: auto; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: .88rem;
+  }
+  thead tr {
+    background: var(--cream);
+    border-bottom: 2px solid var(--border);
+  }
+  th {
+    text-align: left;
+    padding: .75rem 1rem;
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  td {
+    padding: .75rem 1rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: #faf8f4; }
+
+  /* ── Status badges ── */
+  .badge {
+    display: inline-block;
+    padding: .2rem .65rem;
+    border-radius: 1rem;
+    font-size: .73rem;
+    font-weight: 600;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+  }
+  .badge-pending  { background: #fff3cd; color: #856404; }
+  .badge-approved { background: #d1edda; color: #155724; }
+  .badge-rejected { background: #f8d7da; color: #721c24; }
+
+  .actions { display: flex; gap: .4rem; flex-wrap: wrap; }
+
+  /* ── Tabs ── */
+  .tabs {
+    display: flex;
+    gap: 0;
+    border-bottom: 2px solid var(--border);
+    margin-bottom: 1.5rem;
+  }
+  .tab-btn {
+    padding: .7rem 1.4rem;
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    font-family: inherit;
+    font-size: .9rem;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all .18s;
+  }
+  .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+
+  /* ── Edit modal ── */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,.55);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--white);
+    border-radius: 14px;
+    padding: 2rem;
+    width: 90%;
+    max-width: 540px;
+    box-shadow: 0 20px 60px rgba(0,0,0,.25);
+  }
+  .modal-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.3rem;
+    margin-bottom: 1.2rem;
+  }
+  .modal-actions { margin-top: 1.2rem; display: flex; gap: .6rem; justify-content: flex-end; }
+
+  .empty-state {
+    text-align: center;
+    padding: 3rem 1rem;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  @media (max-width: 640px) {
+    .header { padding: 0 1rem; }
+    .container { padding: 1.2rem 1rem; }
+    .form-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-logo">📚 Uni<span>Library</span></div>
+  <span class="header-badge">Admin Panel</span>
+</header>
+
+<div class="container">
+
+  {% if success %}
+  <div class="alert">{{ success }}</div>
+  {% endif %}
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('books')">📖 Book Management</button>
+    <button class="tab-btn" onclick="switchTab('requests')">📋 Student Requests</button>
+  </div>
+
+  <!-- ── BOOKS TAB ── -->
+  <div id="tab-books" class="tab-pane active">
+
+    <!-- Add Book -->
+    <div class="card">
+      <h2 class="section-title"><span class="icon">➕</span> Add New Book</h2>
+      <form method="post" action="/admin/books/add" enctype="multipart/form-data">
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Book Title *</label>
+            <input type="text" name="title" placeholder="e.g. Introduction to Algorithms" required />
+          </div>
+          <div class="form-group">
+            <label>Author *</label>
+            <input type="text" name="author" placeholder="e.g. Thomas H. Cormen" required />
+          </div>
+          <div class="form-group">
+            <label>Publication Date *</label>
+            <input type="date" name="published_date" required />
+          </div>
+          <div class="form-group">
+            <label>PDF File *</label>
+            <input type="file" name="pdf_file" accept=".pdf" required />
+          </div>
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">⬆ Upload Book</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Books List -->
+    <div class="card">
+      <h2 class="section-title"><span class="icon">📚</span> All Books ({{ books|length }})</h2>
+      {% if books %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Title</th>
+              <th>Author</th>
+              <th>Published</th>
+              <th>PDF</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for book in books %}
+            <tr>
+              <td>{{ book.id }}</td>
+              <td><strong>{{ book.title }}</strong></td>
+              <td>{{ book.author }}</td>
+              <td>{{ book.published_date }}</td>
+              <td>
+                {% if book.pdf_data %}
+                  <a class="btn btn-outline btn-sm" href="/api/books/{{ book.id }}/pdf" target="_blank">📄 View</a>
+                {% else %}
+                  <span style="color:var(--muted);font-style:italic;font-size:.8rem">No PDF</span>
+                {% endif %}
+              </td>
+              <td>
+                <div class="actions">
+                  <button class="btn btn-outline btn-sm"
+                    onclick="openEdit({{ book.id }}, '{{ book.title|replace("'","&#39;") }}', '{{ book.author|replace("'","&#39;") }}', '{{ book.published_date }}')">
+                    ✏ Edit
+                  </button>
+                  <form method="post" action="/admin/books/delete/{{ book.id }}"
+                        onsubmit="return confirm('Delete this book?')" style="display:inline">
+                    <button class="btn btn-danger btn-sm" type="submit">🗑 Delete</button>
+                  </form>
+                </div>
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="empty-state">No books in the library yet. Upload your first book above.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- ── REQUESTS TAB ── -->
+  <div id="tab-requests" class="tab-pane">
+    <div class="card">
+      <h2 class="section-title"><span class="icon">📋</span> Student Book Requests ({{ book_requests|length }})</h2>
+      {% if book_requests %}
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Student</th>
+              <th>Book</th>
+              <th>Requested</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for req in book_requests %}
+            <tr>
+              <td>{{ req.id }}</td>
+              <td>{{ req.student_name }}</td>
+              <td>{{ req.book.title if req.book else 'N/A' }}</td>
+              <td style="white-space:nowrap;font-size:.82rem;color:var(--muted)">
+                {{ req.requested_at.strftime('%Y-%m-%d %H:%M') }}
+              </td>
+              <td>
+                <span class="badge badge-{{ req.status }}">{{ req.status }}</span>
+              </td>
+              <td>
+                {% if req.status == 'pending' %}
+                <div class="actions">
+                  <form method="post" action="/admin/requests/{{ req.id }}/approve" style="display:inline">
+                    <button class="btn btn-success btn-sm" type="submit">✓ Approve</button>
+                  </form>
+                  <form method="post" action="/admin/requests/{{ req.id }}/reject" style="display:inline">
+                    <button class="btn btn-danger btn-sm" type="submit">✗ Reject</button>
+                  </form>
+                </div>
+                {% else %}
+                <span style="font-size:.8rem;color:var(--muted);font-style:italic">Resolved</span>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <p class="empty-state">No student requests yet.</p>
+      {% endif %}
+    </div>
+  </div>
+
+</div><!-- /container -->
+
+<!-- Edit Modal -->
+<div class="modal-overlay" id="editModal">
+  <div class="modal">
+    <div class="modal-title">✏ Edit Book</div>
+    <form method="post" id="editForm">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Title</label>
+          <input type="text" name="title" id="editTitle" required />
+        </div>
+        <div class="form-group">
+          <label>Author</label>
+          <input type="text" name="author" id="editAuthor" required />
+        </div>
+        <div class="form-group">
+          <label>Publication Date</label>
+          <input type="date" name="published_date" id="editDate" required />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-outline" onclick="closeEdit()">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  // Tabs
+  function switchTab(name) {
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    event.currentTarget.classList.add('active');
+  }
+
+  // Edit modal
+  function openEdit(id, title, author, date) {
+    document.getElementById('editForm').action = '/admin/books/edit/' + id;
+    document.getElementById('editTitle').value = title;
+    document.getElementById('editAuthor').value = author;
+    document.getElementById('editDate').value = date;
+    document.getElementById('editModal').classList.add('open');
+  }
+  function closeEdit() {
+    document.getElementById('editModal').classList.remove('open');
+  }
+  document.getElementById('editModal').addEventListener('click', function(e) {
+    if (e.target === this) closeEdit();
+  });
+
+  // Auto-open requests tab if URL hash says so
+  if (window.location.hash === '#requests') {
+    document.querySelector('[onclick="switchTab(\'requests\')"]').click();
+  }
+</script>
+</body>
+</html>
